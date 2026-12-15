@@ -165,6 +165,44 @@ If release name contains chart name it will be used as a full name.
   {{- end }}
 {{- end }}
 
+{{/* Metadata database connection string, for components that talk to the metadata DB. */}}
+{{- define "metadata_db_sql_alchemy_environment" }}
+  {{- if .Values.enableBuiltInSecretEnvVars.AIRFLOW__DATABASE__SQL_ALCHEMY_CONN }}
+  - name: AIRFLOW__DATABASE__SQL_ALCHEMY_CONN
+    valueFrom:
+      secretKeyRef:
+        name: {{ template "airflow_metadata_secret" . }}
+        key: {{ template "airflow_metadata_secret_key" . }}
+  {{- end }}
+{{- end }}
+
+{{/*
+For containers without `sql_alchemy_conn`: Airflow falls back to an empty SQLite database there. CLI
+commands that check migrations exit on it, and creating the engine at import fails on engine args meant
+for the real database.
+*/}}
+{{- define "no_metadata_db_environment" }}
+  - name: AIRFLOW__DATABASE__CHECK_MIGRATIONS
+    value: "False"
+  {{- $databaseConfig := .Values.config.database | default dict }}
+  {{- if or $databaseConfig.sql_alchemy_engine_args $databaseConfig.sql_alchemy_engine_args_cmd $databaseConfig.sql_alchemy_engine_args_secret }}
+  - name: AIRFLOW__DATABASE__SQL_ALCHEMY_ENGINE_ARGS
+    value: "{}"
+  {{- end }}
+{{- end }}
+
+{{/*
+Before Airflow 3.4.0 `airflow kerberos` opens the metadata DB at startup, so the sidecar keeps the
+connection there. It does not run task code, and task containers cannot read its environment.
+*/}}
+{{- define "kerberos_sidecar_metadata_db_environment" }}
+  {{- if semverCompare "<3.4.0" .Values.airflowVersion }}
+    {{- include "metadata_db_sql_alchemy_environment" . }}
+  {{- else }}
+    {{- include "no_metadata_db_environment" . }}
+  {{- end }}
+{{- end }}
+
 {{/* KEDA scaler database connection for the worker and triggerer autoscalers */}}
 {{- define "keda_airflow_environment" }}
   {{- if and (not .AuthenticationRef) (or (eq .Values.data.metadataConnection.protocol "mysql") (and .Values.pgbouncer.enabled (not .UsePgbouncer))) }}
