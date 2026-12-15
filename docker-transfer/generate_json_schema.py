@@ -8,7 +8,7 @@ from jsonschema import validate
 
 url = (
     "https://raw.githubusercontent.com/apache/airflow/"
-    "1195d1b11ccd7178d09960a9ea47ab005983c540/chart/values.schema.json"
+    "017be3c56c9962ae0cb66129515ec1e337641cd4/chart/values.schema.json"
 )
 global_params_to_keep = ["$schema", "description", "type", "definitions"]
 values_params_to_keep = [
