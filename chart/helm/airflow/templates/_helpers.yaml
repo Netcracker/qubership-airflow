@@ -76,33 +76,12 @@ If release name contains chart name it will be used as a full name.
         name: {{ template "fernet_key_secret" . }}
         key: fernet-key
   {{- end }}
-  {{- if .Values.enableBuiltInSecretEnvVars.AIRFLOW__DATABASE__SQL_ALCHEMY_CONN }}
-  - name: AIRFLOW__DATABASE__SQL_ALCHEMY_CONN
-    valueFrom:
-      secretKeyRef:
-        name: {{ template "airflow_metadata_secret" . }}
-        key: {{ template "airflow_metadata_secret_key" . }}
-  {{- end }}
-  {{- if .Values.enableBuiltInSecretEnvVars.AIRFLOW_CONN_AIRFLOW_DB }}
-  - name: AIRFLOW_CONN_AIRFLOW_DB
-    valueFrom:
-      secretKeyRef:
-        name: {{ template "airflow_metadata_secret" . }}
-        key: {{ template "airflow_metadata_secret_key" . }}
-  {{- end }}
   {{- if .Values.enableBuiltInSecretEnvVars.AIRFLOW__API__SECRET_KEY }}
   - name: AIRFLOW__API__SECRET_KEY
     valueFrom:
       secretKeyRef:
         name: {{ template "api_secret_key_secret" . }}
         key: api-secret-key
-  {{- end }}
-  {{- if and .IncludeJwtSecret .Values.enableBuiltInSecretEnvVars.AIRFLOW__API_AUTH__JWT_SECRET }}
-  - name: AIRFLOW__API_AUTH__JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: {{ template "jwt_secret" . }}
-        key: jwt-secret
   {{- end }}
   {{- if contains "CeleryExecutor" .Values.executor }}
     {{- if and .Values.enableBuiltInSecretEnvVars.AIRFLOW__CELERY__RESULT_BACKEND (or .Values.data.resultBackendSecretName .Values.data.resultBackendConnection) }}
@@ -177,6 +156,21 @@ If release name contains chart name it will be used as a full name.
 {{- end }}
 
 {{/*
+Metadata database credentials, including the `airflow_db` connection. The API server must not get
+that connection: it answers the Execution API's connection lookups, so tasks could read it from there.
+*/}}
+{{- define "metadata_db_environment" }}
+  {{- include "metadata_db_sql_alchemy_environment" . }}
+  {{- if .Values.enableBuiltInSecretEnvVars.AIRFLOW_CONN_AIRFLOW_DB }}
+  - name: AIRFLOW_CONN_AIRFLOW_DB
+    valueFrom:
+      secretKeyRef:
+        name: {{ template "airflow_metadata_secret" . }}
+        key: {{ template "airflow_metadata_secret_key" . }}
+  {{- end }}
+{{- end }}
+
+{{/*
 For containers without `sql_alchemy_conn`: Airflow falls back to an empty SQLite database there. CLI
 commands that check migrations exit on it, and creating the engine at import fails on engine args meant
 for the real database.
@@ -200,6 +194,19 @@ connection there. It does not run task code, and task containers cannot read its
     {{- include "metadata_db_sql_alchemy_environment" . }}
   {{- else }}
     {{- include "no_metadata_db_environment" . }}
+  {{- end }}
+{{- end }}
+
+{{/*
+Non-empty when Celery workers get a result backend other than the `sql_alchemy_conn` fallback. Without
+one, a worker with no `sql_alchemy_conn` writes results to a local SQLite file the scheduler never reads.
+A backend set in a way the chart cannot see counts as unset, which only leaves the connection in place.
+*/}}
+{{- define "celery_result_backend_configured" -}}
+  {{- $celeryConfig := .Values.config.celery | default dict }}
+  {{- $fromSecret := and .Values.enableBuiltInSecretEnvVars.AIRFLOW__CELERY__RESULT_BACKEND (or .Values.data.resultBackendSecretName .Values.data.resultBackendConnection) }}
+  {{- if or $fromSecret $celeryConfig.result_backend $celeryConfig.result_backend_cmd $celeryConfig.result_backend_secret -}}
+    true
   {{- end }}
 {{- end }}
 
