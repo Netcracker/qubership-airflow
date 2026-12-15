@@ -24,6 +24,7 @@
 ###########################################
 {{- if .Values.scheduler.enabled }}
 {{- $local := contains "Local" .Values.executor }}
+# This is important because in $local mode, the scheduler assumes the role of the worker
 {{- $stateful := and $local .Values.workers.celery.persistence.enabled }}
 # We can skip Dags mounts on scheduler if dagProcessor is enabled, except with $local mode
 {{- $localOrDagProcessorDisabled := or (not .Values.dagProcessor.enabled) $local }}
@@ -185,6 +186,7 @@ spec:
           env:
             {{- include "custom_airflow_environment" . | indent 10 }}
             {{- include "standard_airflow_environment" . | indent 10 }}
+            {{- include "metadata_db_environment" . | indent 10 }}
             {{- if .Values.scheduler.waitForMigrations.env }}
               {{- tpl (toYaml .Values.scheduler.waitForMigrations.env) $ | nindent 12 }}
             {{- end }}
@@ -197,8 +199,8 @@ spec:
         {{- end }}
       containers:
         - name: scheduler
-          image: {{ template "airflow_image" . }}
-          imagePullPolicy: {{ .Values.images.airflow.pullPolicy }}
+          image: {{ include "airflow_component_image" (dict "root" . "image" .Values.scheduler.image) }}
+          imagePullPolicy: {{ (.Values.scheduler.image | default dict).pullPolicy | default .Values.images.airflow.pullPolicy }}
           {{- if $containerSecurityContext }}
           securityContext: {{ $containerSecurityContext | nindent 12 }}
           {{- end }}
@@ -215,6 +217,7 @@ spec:
           env:
             {{- include "custom_airflow_environment" . | indent 10 }}
             {{- include "standard_airflow_environment" . | indent 10 }}
+            {{- include "metadata_db_environment" . | indent 10 }}
             {{- include "jwt_secret_environment" . | indent 10 }}
             {{- include "container_extra_envs" (list . .Values.scheduler.env) | indent 10 }}
           livenessProbe:

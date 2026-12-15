@@ -1,4 +1,4 @@
-FROM rclone/rclone:1.76.0
+FROM rclone/rclone:1.76.1
 
 COPY rclone-image/entrypoint.sh /entrypoint.sh
 
