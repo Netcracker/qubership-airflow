@@ -12,7 +12,6 @@ The following is a list of dashboard variables:
 * `airflow_namespace` – Specifies the Airflow namespace.
 * `dag_id` – Specifies the DAG ID.
 * `task_id` – Specifies the task ID.
-* `statsd_pod` – Specifies the StatsD exporter pod to collect metrics from. The current StatsD pod can be seen in the *StatsD pod availability* panel.
 * `dag_file` – Specifies the DAG file for DAG‑parsing metrics. This differs from the `dag_id` variable because a single DAG file may contain multiple DAGs and the file name is not necessarily the same as the DAG name.
 * `cluster` – Specifies the Kubernetes cluster name when Airflow is deployed in a DR scheme. It enables monitoring of both active and standby Airflow instances using a single dashboard.
 
@@ -70,9 +69,7 @@ This section is based on the official Airflow metrics and shows metrics related 
 * `Airflow latest DAG run duration` - Shows latest DAGrun duration in seconds.
 * `Airflow latest run task duration` - Shows latest task run duration in seconds.
 * `Number of started and finished tasks` - Shows the number of started and finished tasks.
-* `Failed tasks` - Shows number of failed tasks. Note that other metrics in this panel currently do not work correctly.
-* `Task max CPU usage percent` - Shows task max CPU usage percent for the latest task run.
-* `Task max memory usage percent` - Shows task max memory usage percent for the latest task run.
+* `Failed tasks` - Shows failed and upstream failed task runs.
 
 ## Airflow Site Manager Overview
 

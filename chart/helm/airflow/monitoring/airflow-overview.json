@@ -663,7 +663,7 @@
             "uid": "$datasource"
           },
           "editorMode": "code",
-          "expr": "sum(kube_job_status_failed{exported_namespace=~\"$airflow_namespace\"}) ",
+          "expr": "(sum(kube_job_status_failed{exported_namespace=~\"$airflow_namespace\"}) or on() vector(0))",
           "instant": true,
           "interval": "",
           "legendFormat": "",
@@ -1869,7 +1869,7 @@
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "max without(instance, pod) (round(increase(airflow_dag_last_status{status=\"failed\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[$__range])) + round(increase(airflow_dag_status{status=\"failed\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[$__range])) != 0)",
+          "expr": "(max without(instance, pod) (round(increase(airflow_dag_last_status{status=\"failed\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[$__range])) + round(increase(airflow_dag_status{status=\"failed\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[$__range]))) or on() vector(0))",
           "format": "time_series",
           "interval": "",
           "intervalFactor": 1,
@@ -1945,7 +1945,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "max without(instance, pod) (airflow_dag_run_duration{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "(max without(instance, pod) (airflow_dag_run_duration{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or on() vector(0))",
           "format": "time_series",
           "instant": true,
           "interval": "",
@@ -2042,7 +2042,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(rate(airflow_dag_status{status=\"success\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(rate(airflow_dag_status{status=\"success\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "successful",
           "refId": "A"
@@ -2051,7 +2051,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(rate(airflow_dag_status{status=\"failed\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(rate(airflow_dag_status{status=\"failed\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "failed",
           "refId": "B"
@@ -2145,7 +2145,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(rate(airflow_task_status{status=\"success\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(rate(airflow_task_status{status=\"success\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "successful",
           "refId": "A"
@@ -2154,7 +2154,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(rate(airflow_task_status{status=\"failed\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(rate(airflow_task_status{status=\"failed\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "failed",
           "refId": "B"
@@ -2163,7 +2163,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(rate(airflow_task_status{status=\"upstream_failed\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(rate(airflow_task_status{status=\"upstream_failed\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "upstream_failed",
           "refId": "C"
@@ -2172,7 +2172,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(rate(airflow_task_status{status=\"skipped\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(rate(airflow_task_status{status=\"skipped\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "skipped",
           "refId": "D"
@@ -2266,7 +2266,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(airflow_dag_status{status=\"running\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(airflow_dag_status{status=\"running\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "running DAGs",
           "refId": "A"
@@ -2360,7 +2360,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(airflow_task_status{status=\"running\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(airflow_task_status{status=\"running\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "running",
           "refId": "A"
@@ -2369,7 +2369,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(airflow_task_status{status=\"queued\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(airflow_task_status{status=\"queued\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "queued",
           "refId": "B"
@@ -2378,7 +2378,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(airflow_task_status{status=\"scheduled\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(airflow_task_status{status=\"scheduled\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "scheduled",
           "refId": "D"
@@ -2387,7 +2387,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(airflow_task_status{status=\"up_for_retry\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(airflow_task_status{status=\"up_for_retry\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "up for retry",
           "refId": "C"
@@ -2396,7 +2396,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "sum(airflow_task_status{status=\"none\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "((sum(airflow_task_status{status=\"none\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
           "interval": "",
           "legendFormat": "Tasks with none status",
           "refId": "E"
@@ -2497,7 +2497,7 @@
                 "uid": "$datasource"
               },
               "exemplar": true,
-              "expr": "airflow_executor_queued_tasks{namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+              "expr": "airflow_executor_queued_tasks{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}",
               "interval": "",
               "legendFormat": "airflow_executor_queued_tasks",
               "refId": "A"
@@ -2584,7 +2584,7 @@
                 "uid": "$datasource"
               },
               "exemplar": true,
-              "expr": "airflow_executor_open_slots{namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+              "expr": "airflow_executor_open_slots{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}",
               "interval": "",
               "legendFormat": "airflow_executor_open_slots",
               "refId": "A"
@@ -2671,7 +2671,7 @@
                 "uid": "$datasource"
               },
               "exemplar": true,
-              "expr": "airflow_scheduler_tasks_starving{namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+              "expr": "airflow_scheduler_tasks_starving{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}",
               "interval": "",
               "legendFormat": "airflow_scheduler_tasks_starving",
               "refId": "A"
@@ -2758,7 +2758,7 @@
                 "uid": "$datasource"
               },
               "exemplar": true,
-              "expr": "airflow_scheduler_tasks_executable{namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+              "expr": "airflow_scheduler_tasks_executable{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}",
               "interval": "",
               "legendFormat": "airflow_scheduler_tasks_executable",
               "refId": "A"
@@ -2845,7 +2845,7 @@
                 "uid": "$datasource"
               },
               "exemplar": true,
-              "expr": "rate(airflow_scheduler_heartbeat{namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}[1m])",
+              "expr": "rate(airflow_scheduler_heartbeat{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m])",
               "interval": "",
               "legendFormat": "scheduler heartbeats per second",
               "refId": "A"
@@ -2932,7 +2932,7 @@
                 "uid": "$datasource"
               },
               "exemplar": true,
-              "expr": "airflow_executor_running_tasks{namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+              "expr": "airflow_executor_running_tasks{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}",
               "interval": "",
               "legendFormat": "airflow_executor_running_tasks",
               "refId": "A"
@@ -3034,7 +3034,7 @@
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "airflow_dagbag_size{namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "airflow_dagbag_size{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}",
           "interval": "",
           "legendFormat": "",
           "range": true,
@@ -3101,7 +3101,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_dag_processing_import_errors{namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "airflow_dag_processing_import_errors{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}",
           "interval": "",
           "legendFormat": "",
           "refId": "A"
@@ -3193,7 +3193,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_dag_processing_total_parse_time{namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "airflow_dag_processing_total_parse_time{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}",
           "interval": "",
           "legendFormat": "airflow_dag_processing_total_parse_time",
           "refId": "A"
@@ -3262,7 +3262,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_dag_processing_last_run_seconds_ago{dag_file=~\"$dag_file\", namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "airflow_dag_processing_last_run_seconds_ago{dag_file=~\"$dag_file\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}",
           "interval": "",
           "legendFormat": "{{dag_file}}",
           "refId": "A"
@@ -3331,7 +3331,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_dag_processing_last_duration{dag_file=~\"$dag_file\", namespace=\"$airflow_namespace\", quantile=\"0.5\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "max by (dag_file) (airflow_dag_processing_last_duration{dag_file=~\"$dag_file\", namespace=\"$airflow_namespace\", quantile=\"0.5\", cluster=~\"$cluster\"})",
           "interval": "",
           "legendFormat": "{{dag_file}}",
           "refId": "A"
@@ -3426,7 +3426,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_dagrun_schedule_delay{dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", quantile=\"0.99\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "(airflow_dagrun_schedule_delay{dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", quantile=\"0.99\", cluster=~\"$cluster\"} or on() vector(0))",
           "interval": "",
           "legendFormat": "{{dag_id}}-{{task_id}}",
           "refId": "A"
@@ -3495,7 +3495,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_dagrun_duration{dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", quantile=\"0.5\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "airflow_dagrun_duration{dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", quantile=\"0.5\", cluster=~\"$cluster\"}",
           "interval": "",
           "legendFormat": "{{dag_id}}",
           "refId": "A"
@@ -3564,7 +3564,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_task_duration{task_id=~\"$task_id\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", quantile=\"0.99\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "airflow_task_duration{task_id=~\"$task_id\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", quantile=\"0.99\", cluster=~\"$cluster\"}",
           "interval": "",
           "legendFormat": "{{dag_id}}-{{task_id}}",
           "refId": "A"
@@ -3660,7 +3660,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_ti_start{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "airflow_ti_start{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}",
           "interval": "",
           "legendFormat": "{{dag_id}} - {{task_id}}-started",
           "refId": "A"
@@ -3671,7 +3671,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_ti_finish{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", state=\"success\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "airflow_ti_finish{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", state=\"success\", cluster=~\"$cluster\"}",
           "hide": false,
           "interval": "",
           "legendFormat": "{{dag_id}} - {{task_id}}-success",
@@ -3768,10 +3768,10 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_ti_finish{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", state=\"None\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "(airflow_ti_finish{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", state=\"upstream_failed\", cluster=~\"$cluster\"} or on() vector(0))",
           "hide": false,
           "interval": "",
-          "legendFormat": "{{dag_id}} - {{task_id}}-None",
+          "legendFormat": "{{dag_id}} - {{task_id}}-upstream_failed",
           "refId": "B"
         },
         {
@@ -3780,7 +3780,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "airflow_ti_finish{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", state=\"failed\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
+          "expr": "(airflow_ti_finish{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", state=\"failed\", cluster=~\"$cluster\"} or on() vector(0))",
           "hide": false,
           "interval": "",
           "legendFormat": "{{dag_id}} - {{task_id}}-failed",
@@ -3789,160 +3789,6 @@
       ],
       "title": "Failed tasks",
       "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "default": false,
-        "type": "prometheus",
-        "uid": "$datasource"
-      },
-      "description": "Shows task max CPU usage percent for the latest task run",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "displayName": "${__series.name}",
-          "mappings": [],
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "green",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 12,
-        "x": 0,
-        "y": 107
-      },
-      "id": 102,
-      "options": {
-        "displayMode": "gradient",
-        "maxVizHeight": 300,
-        "minVizHeight": 10,
-        "minVizWidth": 0,
-        "namePlacement": "auto",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": true,
-        "sizing": "auto",
-        "valueMode": "color"
-      },
-      "pluginVersion": "11.2.1",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "$datasource"
-          },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "airflow_task_cpu_usage{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
-          "format": "time_series",
-          "instant": true,
-          "interval": "",
-          "intervalFactor": 1,
-          "legendFormat": "{{dag_id}}-{{task_id}}",
-          "refId": "B"
-        }
-      ],
-      "title": "Task max CPU usage percent",
-      "type": "bargauge"
-    },
-    {
-      "datasource": {
-        "default": false,
-        "type": "prometheus",
-        "uid": "$datasource"
-      },
-      "description": "Shows task max memory usage percent for the latest task run",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "displayName": "${__series.name}",
-          "mappings": [],
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "green",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 12,
-        "x": 12,
-        "y": 107
-      },
-      "id": 103,
-      "options": {
-        "displayMode": "gradient",
-        "maxVizHeight": 300,
-        "minVizHeight": 10,
-        "minVizWidth": 0,
-        "namePlacement": "auto",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": true,
-        "sizing": "auto",
-        "valueMode": "color"
-      },
-      "pluginVersion": "11.2.1",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "$datasource"
-          },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "airflow_task_mem_usage{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", pod=\"$statsd_pod\", cluster=~\"$cluster\"}",
-          "format": "time_series",
-          "instant": true,
-          "interval": "",
-          "intervalFactor": 1,
-          "legendFormat": "{{dag_id}}-{{task_id}}",
-          "refId": "B"
-        }
-      ],
-      "title": "Task max memory usage percent",
-      "type": "bargauge"
     },
     {
       "collapsed": true,
@@ -4723,32 +4569,6 @@
         "tagsQuery": "",
         "type": "query",
         "useTags": false
-      },
-      {
-        "current": {
-          "selected": false,
-          "text": "airflow-statsd-5f44cbc799-nlf4g",
-          "value": "airflow-statsd-5f44cbc799-nlf4g"
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "$datasource"
-        },
-        "definition": "label_values(airflow_dag_processing_import_errors{cluster=~\"$cluster\", namespace=\"$airflow_namespace\"}, pod)",
-        "hide": 0,
-        "includeAll": false,
-        "multi": false,
-        "name": "statsd_pod",
-        "options": [],
-        "query": {
-          "query": "label_values(airflow_dag_processing_import_errors{cluster=~\"$cluster\", namespace=\"$airflow_namespace\"}, pod)",
-          "refId": "StandardVariableQuery"
-        },
-        "refresh": 2,
-        "regex": "",
-        "skipUrlSync": false,
-        "sort": 0,
-        "type": "query"
       },
       {
         "current": {
