@@ -77,7 +77,7 @@ env:
   - name: AMBARI_URL
     value: https://hdu-0.ui.node.qubership.com:8443
   - name: AMBARI_PORT
-    value: 8443
+    value: "8443"
   - name: CLUSTER_NAME
     value: hadoop-qa
   - name: HADOOP_DISTRIBUTION
@@ -88,14 +88,15 @@ To call this script as a start up command specify:
 
 ```yaml
 workers:
+  celery:
 ...
-  args:
-    - "bash"
-    - "-c"
-    - |-
-      ./get_hadoop_conf.sh; \
-      exec \
-      airflow celery worker
+    args:
+      - "bash"
+      - "-c"
+      - |-
+        ./get_hadoop_conf.sh; \
+        exec \
+        airflow celery worker
 ```
 
 When using SSL also specify SSL cert secret and mount it into the pod:
@@ -107,14 +108,15 @@ extraSecrets:
        rootca: rootcacontentgoeshere
 ...
 workers:
-  extraVolumeMounts:
-    - name: certificates
-      mountPath: /opt/airflow/certs/
-      readOnly: true
-  extraVolumes:
-    - name: certificates
-      secret:
-        secretName: certificates
+  celery:
+    extraVolumeMounts:
+      - name: certificates
+        mountPath: /opt/airflow/certs/
+        readOnly: true
+    extraVolumes:
+      - name: certificates
+        secret:
+          secretName: certificates
 ...
 ```
 

@@ -110,6 +110,16 @@
           "description": "Service monitor scrape interval.",
           "type": "string",
           "default": "30s"
+        },
+        "scrapeTimeout": {
+          "description": "Scrape timeout. Empty uses the Prometheus default.",
+          "type": "string",
+          "default": ""
+        },
+        "tlsSecret": {
+          "description": "Secret key selector for the CA certificate of the HTTPS scrape. Empty uses ca.crt from airflow-services-tls-certificate.",
+          "type": "object",
+          "default": {}
         }
       }
     },
@@ -191,6 +201,11 @@
           "description": "scrape interval for service monitor for airflow prometheus plugin",
           "type": "string",
           "default": "30s"
+        },
+        "scrapeTimeout": {
+          "description": "Scrape timeout. Empty uses the Prometheus default.",
+          "type": "string",
+          "default": ""
         }
       }
     },
@@ -635,6 +650,54 @@
       "type": "boolean",
       "default": true
     },
+    "ingress": {
+      "type": "object",
+      "properties": {
+        "apiServer": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Enable the API server Ingress resource. Null creates it when GATEWAY_SYSTEM_TYPE contains \"legacy-ingress\".",
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "default": null
+            }
+          }
+        }
+      }
+    },
+    "images": {
+      "type": "object",
+      "properties": {
+        "rclone": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "description": "Rclone image that replaces git-sync when dags.gitSync.rcloneImage is true. No default here: the release build rewrites the tag in values.yaml.",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "dags": {
+      "type": "object",
+      "properties": {
+        "gitSync": {
+          "type": "object",
+          "properties": {
+            "rcloneImage": {
+              "description": "Use the rclone image instead of git-sync to synchronize DAGs.",
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
     "GATEWAY_SYSTEM_TYPE": {
       "description": "The Gateway mode that applications use: \"legacy-ingress\", \"gateway-api-default\", or both separated by a comma. When ingress.apiServer.enabled or apiServer.httpRoute.enabled is null, this value decides whether the API server Ingress, HTTPRoute, or both are created.",
       "type": "string",
@@ -652,11 +715,9 @@
     },
     "apiServer": {
       "type": "object",
-      "additionalProperties": true,
       "properties": {
         "httpRoute": {
           "type": "object",
-          "additionalProperties": true,
           "properties": {
             "enabled": {
               "description": "Enable the HTTPRoute resource. Null creates it when GATEWAY_SYSTEM_TYPE contains \"gateway-api-default\".",

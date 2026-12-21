@@ -140,6 +140,9 @@ images:
     repository: otel/opentelemetry-collector-contrib
     tag: "0.70.0"
     pullPolicy: IfNotPresent
+  #---Qubership custom change: Rclone image that replaces git-sync when dags.gitSync.rcloneImage is true---
+  rclone:
+    image: ghcr.io/netcracker/qubership-airflow-rclone:main
 
 # Select certain nodes for Airflow pods.
 nodeSelector: {}
@@ -3882,6 +3885,10 @@ serviceMonitor:
     app.kubernetes.io/component: monitoring
   path: /admin/metrics
   interval: 30s
+  # Empty uses the Prometheus default.
+  scrapeTimeout: ""
+  # CA certificate for the HTTPS scrape, as a secret key selector. Empty uses ca.crt from airflow-services-tls-certificate.
+  tlsSecret: {}
 prometheusRule:
   enabled: false
   kubeAlerts: true
@@ -3899,6 +3906,8 @@ serviceMonitorStatsd:
     app.kubernetes.io/component: monitoring
   path: /metrics
   interval: 30s
+  # Empty uses the Prometheus default.
+  scrapeTimeout: ""
 
 airflow-site-manager:
   enabled: false

@@ -253,9 +253,11 @@ Steps are numbered from 1 in each section. Cite them as `<section>.<step>`, for 
 ### 4. Values schema generation
 
 1. Update [generate_json_schema.py](/docker-transfer/generate_json_schema.py): the `url` must point at `chart/values.schema.json` of the same upstream commit as the chart sync.
-2. Reconcile `values_params_to_keep` with the new upstream schema. A path that upstream removed makes the schema generation fail, so delete it or comment it out, as was done for `workers.celery.kerberosInitContainer.*`. Add the upstream parameters that Qubership now exposes.
-   * The keep list is not the only lever. The 3.3.0 update also changed the script: it inlines upstream `$ref` entries, skips Qubership-only keys that upstream does not have, and deep-merges nested schema properties. If generation fails with a key error or a missing `properties`, the shape of the upstream schema changed, so fix the script rather than only the list.
-3. Every new Qubership-only value needs an entry in [qubership_values.schema.json](/chart/helm/airflow/qubership_values.schema.json), otherwise the generation fails the default-value validation.
+2. The script takes the complete upstream schema and changes it in three ways:
+   * Every upstream `default` of a key that the Qubership `values.yaml` sets is replaced with that value. Keys that `values.yaml` omits keep the upstream default. Before the script changes a default or merges properties under a bare `$ref`, it inlines a copy of the shared definition, so the other values that use that definition keep the upstream defaults.
+   * [qubership_values.schema.json](/chart/helm/airflow/qubership_values.schema.json) is deep-merged on top. Its `airflow_base_ref` keys become `$ref` into the upstream `definitions`.
+   * The `x-docsSection` and `x-docsSectionOrder` documentation keys are removed.
+3. Upstream objects mostly set `additionalProperties: false`. Every Qubership-only value, and every upstream value whose type Qubership widens, needs an entry in [qubership_values.schema.json](/chart/helm/airflow/qubership_values.schema.json). Examples are `dags.gitSync.rcloneImage` and the nullable `ingress.apiServer.enabled`. Without the entry, generation fails the validation of `values.yaml` against the generated schema, or the default-value validation.
 4. Validate by building the transfer image: `docker build -f docker-transfer/Dockerfile -t qubership-airflow-transfer .`. It first copies the tags from `release-images.yaml` into `values.yaml` and the two subchart value files, then runs the schema script. A mismatch therefore shows up as changed tags after the build. The generated `values.schema.json` is not stored in the repository; it exists only in that image.
 
 ### 5. Site manager and supporting images
