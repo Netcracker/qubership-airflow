@@ -8,7 +8,7 @@ from jsonschema import validate
 
 url = (
     "https://raw.githubusercontent.com/apache/airflow/"
-    "017be3c56c9962ae0cb66129515ec1e337641cd4/chart/values.schema.json"
+    "5ef73e8b6afe729d07fbe0a162a76e9c6511faa0/chart/values.schema.json"
 )
 # Upstream documentation metadata that has no meaning for validation.
 docs_keys_to_remove = ["x-docsSection", "x-docsSectionOrder"]

@@ -167,9 +167,11 @@ The distribution follows the latest Apache Airflow release. One update is one pu
 
 Three rules hold for the whole procedure:
 
-* The target Airflow version is the only input. The Python version, the chart version, and the upstream commit follow from it.
+* The target Airflow version is the only input of a release update. The Python version, the chart version, and the upstream commit follow from it.
 * A Qubership change inside an upstream file is marked so that the next sync can tell it apart from upstream content. Three styles exist: `#---Qubership custom change: <description>---` in YAML, `{{- /* Qubership custom change: <description>--- */ -}}` in Helm templates, and `# Qubership override: <value> (upstream default: <value>)` for a changed default.
 * Markers are not a complete inventory. Many overrides in `chart/helm/airflow/values.yaml` predate them and carry none, so the diff against the chart you are updating from is the source of truth for what is local. The "Prepare the update" section explains how to build that diff.
+
+Not every update moves the Airflow version. Upstream merges chart changes between releases, so the chart can be refreshed alone: take the newest commit on `main` that still declares the current `appVersion`, sync the chart, and move the schema pin to it. Sections 2, 5, and 6 then have nothing to do, and neither has 3.4 nor the `appVersion` in 3.5. Check `version` in `Chart.yaml` anyway: upstream bumps the chart version on its own schedule, and 3.6 follows a bump.
 
 Steps are numbered from 1 in each section. Cite them as `<section>.<step>`, for example `3.2` for the second step of the Helm chart sync, and use the same form when reporting progress or resuming after an interruption. Adding a step renumbers only its own section.
 
@@ -227,7 +229,7 @@ Steps are numbered from 1 in each section. Cite them as `<section>.<step>`, for 
      git -C <airflow-clone> ls-tree -r --name-only <SHA> chart/templates
      ```
    * Values that move break the Qubership code that is not part of the diff. Grep the local tree for every key that moved or disappeared between the old and the new upstream `values.yaml`: `git grep -n '<old.path>' -- chart/helm/airflow/templates chart/helm/airflow/charts docs/public`.
-   * The 3.3.0 update needed that for `workers.*` → `workers.celery.*`, `httpRoute.apiServer` → `apiServer.httpRoute`, and the removal of `webserver`. `_qs_helpers.tpl`, `qubership_values.schema.json`, the `values_params_to_keep` list, and about a hundred lines of [installation.md](/docs/public/installation.md) had to follow.
+   * The 3.3.0 update needed that for `workers.*` → `workers.celery.*`, `httpRoute.apiServer` → `apiServer.httpRoute`, and the removal of `webserver`. `_qs_helpers.tpl`, `qubership_values.schema.json`, and about a hundred lines of [installation.md](/docs/public/installation.md) had to follow. The schema generator held a list of upstream paths at the time, which had to follow as well; it takes the complete upstream schema now, so that list is gone.
    * Qubership-only templates call upstream helpers, and helper signatures change. 3.4.0 turned the security context helpers into `(list <node> .Values)` and made them return an empty string, which needed matching edits in `templates/status-provisioner/` and `templates/qspreinstallhooks/`. Check every helper call site in the Qubership-only templates against the definitions in `templates/_helpers.yaml`.
    * Check the reverse direction too: when upstream adopts something Qubership added, drop the local copy. 3.3.0 added `apiServer.httpRoute`, so the local `httpRoute.apiServer` block went away and only the redirect route, the BackendTLSPolicy, and `api-server-httproute-qs-extras.yaml` stayed. Removing or renaming a value that users set is a breaking change: record it in the release notes and the documentation.
 3. Update [values.yaml](/chart/helm/airflow/values.yaml). Two kinds of local change survive the sync:
@@ -245,7 +247,10 @@ Steps are numbered from 1 in each section. Cite them as `<section>.<step>`, for 
    * `version` to the chart version of the recorded upstream commit (`1.22.0` became `2.0.0` in the 3.4.0 update).
    * Keep the `artifacthub.io/*` annotations as upstream ships them, including the stale `helm-chart/1.21.0` documentation link. That link is upstream content, not a local defect.
    * Render the chart and check the exit code: `helm template qubership-airflow chart/helm/airflow > /dev/null`.
-   * Rendering with defaults does not reach every branch, and many Qubership paths sit behind `if` conditions. Render again with the variants that guard them: Celery executor with `workers.celery.persistence.enabled=true`, `executor=KubernetesExecutor`, `apiServer.httpRoute.enabled=true`, `dbaasDeclarative.enabled=true`, and `platformAirflowMonitoring=true`.
+   * Rendering with defaults does not reach every branch, and many Qubership paths sit behind `if` conditions. Render again with the variants that guard them: Celery executor with `workers.celery.persistence.enabled=true`, `executor=KubernetesExecutor`, `apiServer.httpRoute.enabled=true`, `dbaasDeclarative.enabled=true`, `platformAirflowMonitoring=true`, `PAAS_PLATFORM=OPENSHIFT`, and `PAAS_PLATFORM=OPENSHIFT` together with `rbac.createSCCRoleBinding=true`.
+   * That last variant is the only one that renders the `system:openshift:scc:anyuid` rolebinding, because `rbac.createSCCRoleBinding` defaults to `false`. A render says nothing about admission under a real SCC.
+   * The `apiServer.httpRoute.enabled=true` variant needs the Gateway API capability, because the template fails deliberately when the HTTPRoute CRD is absent: add `--api-versions gateway.networking.k8s.io/v1`.
+   * A Windows checkout has CRLF line endings, because the repository stores LF and ships no `.gitattributes`. `airflow.configMapOrSecretContentHash`, the helper behind the `checksum/*` pod annotations, splits the rendered template on `---`, which does not match `---\r`. Every ConfigMap or Secret template that renders several documents then hashes to the same constant, whatever its content. Verify those annotations on an LF copy; what ships is fine, because the transfer image is built on Linux.
 6. Update the release plumbing:
    * [.github/workflows/helm-charts-release.yaml](/.github/workflows/helm-charts-release.yaml): set `chart-version` to the `version` from `Chart.yaml` with a `-dev` suffix, so chart `2.0.0` takes `2.0.0-dev`. That is how the value tracked the chart before. The action writes this value into `Chart.yaml` at release time, and the convention is documented nowhere in the repository, so state the assumption in the pull request description instead of pausing to ask for a decision.
    * [release-images.yaml](/chart/helm/airflow/release-images.yaml): `statsd-exporter` and `git-sync` must match `images.statsd.tag` and `images.gitSync.tag` from `values.yaml`. The Qubership-built images stay on `:main`.
@@ -259,6 +264,16 @@ Steps are numbered from 1 in each section. Cite them as `<section>.<step>`, for 
    * The `x-docsSection` and `x-docsSectionOrder` documentation keys are removed.
 3. Upstream objects mostly set `additionalProperties: false`. Every Qubership-only value, and every upstream value whose type Qubership widens, needs an entry in [qubership_values.schema.json](/chart/helm/airflow/qubership_values.schema.json). Examples are `dags.gitSync.rcloneImage` and the nullable `ingress.apiServer.enabled`. Without the entry, generation fails the validation of `values.yaml` against the generated schema, or the default-value validation.
 4. Validate by building the transfer image: `docker build -f docker-transfer/Dockerfile -t qubership-airflow-transfer .`. It first copies the tags from `release-images.yaml` into `values.yaml` and the two subchart value files, then runs the schema script. A mismatch therefore shows up as changed tags after the build. The generated `values.schema.json` is not stored in the repository; it exists only in that image.
+   * Without Docker, run the generator directly. It needs `PyYAML` and `jsonschema`:
+
+     ```sh
+     python docker-transfer/generate_json_schema.py \
+       --complete_values chart/helm/airflow/values.yaml \
+       --additional_schema chart/helm/airflow/qubership_values.schema.json \
+       --target_schema <tmp>/values.schema.json
+     ```
+
+     To render against the result, copy the chart, drop `qubership_values.schema.json` from the copy, and put the generated file there as `values.schema.json`, which is what the image build does. Use this as the fast loop while the schema is still changing. The image build stays the check of record, because only it also runs the tag sync.
 
 ### 5. Site manager and supporting images
 
