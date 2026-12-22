@@ -246,27 +246,29 @@ A backend set in a way the chart cannot see counts as unset, which only leaves t
   {{- with .Values.extraEnv }}
     {{- tpl . $Global | nindent 2 }}
   {{- end }}
-{{/* #---Qubership custom change:---
-# We do not yet support templating on a root level. With it the env can be set like:
-extraEnv: |-
-  {{- with (first .Values.ingress.web.hosts) }}
-  - name: APP_URL_LOGOUT
-    value: "https://{{ tpl .name $ }}"
+  {{- /* Qubership custom change: Set APP_URL_LOGOUT from the API server host, unless the user sets it--- */ -}}
+  {{- $logoutUrlSet := contains "APP_URL_LOGOUT" (.Values.extraEnv | default "") }}
+  {{- range .Values.env }}
+    {{- if eq .name "APP_URL_LOGOUT" }}
+      {{- $logoutUrlSet = true }}
+    {{- end }}
   {{- end }}
-*/}}
-{{- if not .Values.createUserJob.defaultUser.enabled }}
-{{ if .Values.ingress.web.hosts }}
-  {{- with (first .Values.ingress.web.hosts) }}
-      {{- $web_ingress_hostname := . -}}
-      {{- if . | kindIs "string" | not }}
-      {{- $web_ingress_hostname = .name -}}
+  {{- if not $logoutUrlSet }}
+    {{- $host := "" }}
+    {{- with .Values.ingress.apiServer.hosts }}
+      {{- $host = tpl ((first .).name | default "") $Global }}
+    {{- end }}
+    {{- if not $host }}
+      {{- with .Values.apiServer.httpRoute.hostnames }}
+        {{- $host = tpl (first .) $Global }}
       {{- end }}
+    {{- end }}
+    {{- /* A wildcard host is not a valid redirect target. */ -}}
+    {{- if and $host (not (hasPrefix "*" $host)) }}
   - name: APP_URL_LOGOUT
-    value: "https://{{ tpl $web_ingress_hostname $ }}"
+    value: {{ printf "https://%s" $host | quote }}
+    {{- end }}
   {{- end }}
-{{ end }}
-{{- end }}
-#---Qubership custom change: templating on a root level---
 {{- end }}
 
 {{/* User defined Airflow environment from */}}

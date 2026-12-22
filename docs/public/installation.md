@@ -2597,7 +2597,7 @@ Also, it is necessary to specify the following environment variables for Airflow
 * `PRIVATE_GATEWAY_EXTERNAL_URL`- External URL for keycloak(ingress). For example, `https://ingress.keycloak.qubership.com`.
 * `PRIVATE_GATEWAY_INTERNAL_URL`- Internal URL for keycloak(service). For example, `http://keycloak.keycloak-namespace.svc:8080`.
 * `AIRFLOW_KEYCLOAK_ADMIN_ROLES`- A comma separated list of roles in Keycloak that is mapped to the Airflow admin role. If the user in Keycloak does not have this role, the users in Airflow will have a `viewer` role.
-* `APP_URL_LOGOUT`- Optional variable. Can be used to specify where the user will be redirected after logout from airflow. By default, the user will be redirected to airflow login page.
+* `APP_URL_LOGOUT`- Optional variable. Can be used to specify where the user will be redirected after logout from airflow. By default, the user is redirected to the Airflow login page: the chart sets this variable to `https://<host>`, where `<host>` is the first host in `ingress.apiServer.hosts` or, if no ingress host is set, the first one in `apiServer.httpRoute.hostnames`.
 
 ### Airflow Keycloak Provider Integration
 
