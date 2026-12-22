@@ -304,6 +304,10 @@ Steps are numbered from 1 in each section. Cite them as `<section>.<step>`, for 
 3. Update [AGENTS.md](/AGENTS.md): the Airflow version, the base image tag and Python version, the Go version, and the chart version.
    * Update the pinned versions in the QA skill [qa-airflow SKILL.md](/agent-packages/qa-airflow/.apm/skills/qa-airflow/SKILL.md): the "What this deployment is" paragraph repeats the Airflow version, the upstream chart fork version, and the base image tag/Python version. Grep the skill for the old version to be sure nothing else drifted.
 4. The troubleshooting skill references `agent-packages/troubleshoot-airflow/.apm/skills/troubleshoot-airflow/references/troubleshooting.md` and `references/monitoring.md` are generated from `docs/public/troubleshooting.md` and `docs/public/monitoring.md` by [sync-troubleshooting-skill.yml](/.github/workflows/sync-troubleshooting-skill.yml). Update the documentation source and, if the sync pull request has not landed yet, the copies in the same pull request.
+5. Correct this guide in the same pull request, from what the run found. A command that failed as written, a step that did not apply, or a trap that cost time belongs in its section.
+   * An update is the only time anyone follows this procedure end to end, so a defect here survives until the next update. Two did: the `apiServer.httpRoute.enabled=true` render in 3.5 failed from the day the guide gained it, because the CRD guard it trips over is older, and 3.2 named a generator list that a later change had deleted.
+   * Working around a wrong instruction is not fixing it. When a documented command needs an extra flag, or a documented path no longer exists, change the guide rather than only the local run.
+   * Prefer appending a step or a bullet to inserting one: section numbers are cited from outside this file, and inserting renumbers them.
 
 ### 7. Verification (definition of done)
 
