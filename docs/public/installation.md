@@ -450,7 +450,7 @@ The Helm chart works and uses the same parameters as defined in the community ve
 * For scheduler, webserver and api-server deployments support of custom Qubership rolling update deployment strategies were added. The `useQubershipDeployerUpdateStrategies` parameter is added that can be used to disable Qubership update strategies (must be set to `false`).
 * Automatic HTTPRoute/ingress switch logic is added based on the `GATEWAY_SYSTEM_TYPE`, `GATEWAY_SYSTEM_NAME`, and `GATEWAY_SYSTEM_NAMESPACE` parameters. When `ingress.apiServer.enabled` and `apiServer.httpRoute.enabled` are `null` (the default), the API server Ingress is created if `GATEWAY_SYSTEM_TYPE` contains `legacy-ingress`, and the HTTPRoute is created if it contains `gateway-api-default`. If it contains both values, both resources are created. Set either parameter to `true` or `false` to override this logic. Setting both to `true` fails the deployment. By default, `parentRefs` of the HTTPRoute and the redirect HTTPRoute point to the Gateway defined by `GATEWAY_SYSTEM_NAME` and `GATEWAY_SYSTEM_NAMESPACE`. For more information, refer to [HTTPRoute for K8S Gateway API Support](#httproute-for-k8s-gateway-api-support).
 * Since HTTP Route for api server is present, `gateway-api-converter.netcracker.com/ignore: "true"` annotation is added by default to airflow API server ingress to indicate that it does not need to be converted to HTTPRoute.
-* `values.schema.json` is changed. `values.schema.json` is not stored in this repository, but during the transfer-image build airflow schema is downloaded from airflow repository and modified in a way so only parameters that are used in Qubership platform are left in the schema. The default values for these parameters are changed to default values from Qubership platform. Also new Quberhip platform related parameters are added.
+* `values.schema.json` is changed. `values.schema.json` is not stored in this repository, but during the transfer-image build airflow schema is downloaded from airflow repository and modified. All upstream parameters are kept. The default values of the parameters that are set in the Qubership `values.yaml` are changed to the Qubership values, and Qubership-specific parameters are added. Most upstream sections do not allow unknown parameters, so a misspelled, moved, or removed parameter in these sections fails the installation or upgrade with a schema validation error.
 * `airflowPodSecurityContext` template logic is modified in order to remove `runAsUser` and `fsGroup` from default security if .Values.PAAS_PLATFORM parameter is set to "OPENSHIFT".
 
 **Note**: `volumes` parameter by default assumes that Airflow service name is set to `airflow`. If the service name is changed using, for example, `fullnameOverride` parameter, `secretName` fields of secrets in `volumes` parameter must be adjusted accordingly. 
@@ -1194,6 +1194,16 @@ Additionally, by default, secrets backend will fall back to [Airflow Local Files
 qs_secrets_backend_params:
   connections_file_path: /airflowdata/connections.json
   postgres_test_conn_1_dbaas:
+    namePrefix: conn_test_1
+    backupDisabled: "true"
+    type: postgresql
+    dbOwner: conn_test1
+    originService: conn_test1
+    classifier:
+      namespace: airflow-test
+      scope: service
+      microserviceName: conn_test1
+      isServiceDb: "true"
 ...
 config:
   secrets:
@@ -2287,7 +2297,7 @@ config:
 
 ### Using Downloadable ZIP Archive with DAGs
 
-To download DAGs' ZIP archive from URL, it is necessary to set `dags.gitSync.repo` to `urlzip` and `dags.gitsync.rev` to the required URL. It is also necessary to set dags_folder to `/opt/airflow/dags`. 
+To download DAGs' ZIP archive from URL, it is necessary to set `dags.gitSync.repo` to `urlzip` and `dags.gitSync.rev` to the required URL. It is also necessary to set dags_folder to `/opt/airflow/dags`. 
 
 For example:
 
