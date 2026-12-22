@@ -27,10 +27,11 @@ spec:
     {{- if .Values.serviceMonitor.scrapeTimeout }}
     scrapeTimeout: {{ .Values.serviceMonitor.scrapeTimeout }}
     {{- end }}
-    {{- if dig "api" "ssl_key" false .Values.config }}
+    {{- $apiServerTls := or (dig "api" "ssl_key" false .Values.config) (dig "webserver" "web_server_ssl_key" false .Values.config) }}
+    {{- if $apiServerTls }}
     scheme: https
     tlsConfig:
-      serverName: {{ include "airflow.fullname" . }}-webserver
+      serverName: {{ include "airflow.fullname" . }}-api-server
       ca:
         secret:
           {{- if .Values.serviceMonitor.tlsSecret }}
