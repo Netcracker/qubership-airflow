@@ -69,9 +69,7 @@ This section is based on the official Airflow metrics and shows metrics related 
 * `Airflow latest DAG run duration` - Shows latest DAGrun duration in seconds.
 * `Airflow latest run task duration` - Shows latest task run duration in seconds.
 * `Number of started and finished tasks` - Shows the number of started and finished tasks.
-* `Failed tasks` - Shows number of failed tasks. Note that other metrics in this panel currently do not work correctly.
-* `Task max CPU usage percent` - Shows task max CPU usage percent for the latest task run.
-* `Task max memory usage percent` - Shows task max memory usage percent for the latest task run.
+* `Failed tasks` - Shows failed and upstream failed task runs.
 
 ## Airflow Site Manager Overview
 
