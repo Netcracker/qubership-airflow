@@ -155,7 +155,7 @@
             "uid": "$datasource"
           },
           "editorMode": "code",
-          "expr": "sum(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-scheduler\", cluster=~\"$cluster\"})*sum(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-api-server\", cluster=~\"$cluster\"})*sum(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-dag-processor\", cluster=~\"$cluster\"})*sum(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-worker\", cluster=~\"$cluster\"} OR on() vector(1))*sum(kube_statefulset_status_replicas_ready{exported_namespace=~\"$airflow_namespace\", statefulset=~\".*-worker\", cluster=~\"$cluster\"} OR on() vector(1))*(sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-scheduler\", cluster=~\"$cluster\"}) + sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-api-server\", cluster=~\"$cluster\"}) + sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-dag-processor\", cluster=~\"$cluster\"}) + (sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-worker\", cluster=~\"$cluster\"}) OR on() vector(0)) + (sum(kube_statefulset_status_replicas{exported_namespace=~\"$airflow_namespace\", statefulset=~\".*-worker\", cluster=~\"$cluster\"}) OR on() vector(0)) - (sum(kube_statefulset_status_replicas_ready{exported_namespace=~\"$airflow_namespace\", statefulset=~\".*-worker\", cluster=~\"$cluster\"}) OR on() vector(0)) -0.5 )",
+          "expr": "sum(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-scheduler\", cluster=~\"$cluster\"})*sum(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-api-server\", cluster=~\"$cluster\"})*sum(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-dag-processor\", cluster=~\"$cluster\"})*sum(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-worker\", cluster=~\"$cluster\"} OR on() (count(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", cluster=~\"$cluster\"}) * 0 + 1))*sum(kube_statefulset_status_replicas_ready{exported_namespace=~\"$airflow_namespace\", statefulset=~\".*-worker\", cluster=~\"$cluster\"} OR on() (count(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", cluster=~\"$cluster\"}) * 0 + 1))*(sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-scheduler\", cluster=~\"$cluster\"}) + sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-api-server\", cluster=~\"$cluster\"}) + sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-dag-processor\", cluster=~\"$cluster\"}) + (sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-worker\", cluster=~\"$cluster\"}) OR on() (0 * count(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", cluster=~\"$cluster\"}))) + (sum(kube_statefulset_status_replicas{exported_namespace=~\"$airflow_namespace\", statefulset=~\".*-worker\", cluster=~\"$cluster\"}) OR on() (0 * count(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", cluster=~\"$cluster\"}))) - (sum(kube_statefulset_status_replicas_ready{exported_namespace=~\"$airflow_namespace\", statefulset=~\".*-worker\", cluster=~\"$cluster\"}) OR on() (0 * count(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\", cluster=~\"$cluster\"}))) -0.5 )",
           "hide": false,
           "instant": true,
           "interval": "",
@@ -242,7 +242,7 @@
             "uid": "$datasource"
           },
           "editorMode": "code",
-          "expr": "sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-scheduler\"}) + sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-api-server\"}) + sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-dag-processor\"}) + (sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-worker\"}) OR on() vector(0)) + (sum(kube_statefulset_status_replicas{exported_namespace=~\"$airflow_namespace\", statefulset=~\".*-worker\"}) OR on() vector(0)) - (sum(kube_statefulset_status_replicas_ready{exported_namespace=~\"$airflow_namespace\", statefulset=~\".*-worker\"}) OR on() vector(0))",
+          "expr": "sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-scheduler\"}) + sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-api-server\"}) + sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-dag-processor\"}) + (sum(kube_deployment_status_replicas_unavailable{exported_namespace=~\"$airflow_namespace\", deployment=~\".*-worker\"}) OR on() (0 * count(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\"}))) + (sum(kube_statefulset_status_replicas{exported_namespace=~\"$airflow_namespace\", statefulset=~\".*-worker\"}) OR on() (0 * count(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\"}))) - (sum(kube_statefulset_status_replicas_ready{exported_namespace=~\"$airflow_namespace\", statefulset=~\".*-worker\"}) OR on() (0 * count(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\"})))",
           "instant": true,
           "interval": "",
           "legendFormat": "",
@@ -670,7 +670,7 @@
             "uid": "$datasource"
           },
           "editorMode": "code",
-          "expr": "(sum(kube_job_status_failed{exported_namespace=~\"$airflow_namespace\"}) or on() vector(0))",
+          "expr": "(sum(kube_job_status_failed{exported_namespace=~\"$airflow_namespace\"}) or (0 * count(kube_deployment_status_replicas_available{exported_namespace=~\"$airflow_namespace\"})))",
           "instant": true,
           "interval": "",
           "legendFormat": "",
@@ -1876,7 +1876,7 @@
           },
           "editorMode": "code",
           "exemplar": true,
-          "expr": "(count(max by (dag_id) (round(increase(airflow_dag_last_status{status=\"failed\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[$__range])) + round(increase(airflow_dag_status{status=\"failed\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[$__range]))) > 0) or on() vector(0))",
+          "expr": "(count(max by (dag_id) (round(increase(airflow_dag_last_status{status=\"failed\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[$__range])) + round(increase(airflow_dag_status{status=\"failed\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[$__range]))) > 0) or (0 * count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})))",
           "format": "time_series",
           "interval": "",
           "intervalFactor": 1,
@@ -2049,7 +2049,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(rate(airflow_dag_status{status=\"success\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(rate(airflow_dag_status{status=\"success\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m])) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "successful",
           "refId": "A"
@@ -2058,7 +2058,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(rate(airflow_dag_status{status=\"failed\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(rate(airflow_dag_status{status=\"failed\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m])) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "failed",
           "refId": "B"
@@ -2152,7 +2152,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(rate(airflow_task_status{status=\"success\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(rate(airflow_task_status{status=\"success\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m])) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "successful",
           "refId": "A"
@@ -2161,7 +2161,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(rate(airflow_task_status{status=\"failed\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(rate(airflow_task_status{status=\"failed\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m])) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "failed",
           "refId": "B"
@@ -2170,7 +2170,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(rate(airflow_task_status{status=\"upstream_failed\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(rate(airflow_task_status{status=\"upstream_failed\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m])) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "upstream_failed",
           "refId": "C"
@@ -2179,7 +2179,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(rate(airflow_task_status{status=\"skipped\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m]))/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(rate(airflow_task_status{status=\"skipped\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}[1m])) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "skipped",
           "refId": "D"
@@ -2273,7 +2273,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(airflow_dag_status{status=\"running\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(airflow_dag_status{status=\"running\", dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "running DAGs",
           "refId": "A"
@@ -2367,7 +2367,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(airflow_task_status{status=\"running\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(airflow_task_status{status=\"running\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "running",
           "refId": "A"
@@ -2376,7 +2376,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(airflow_task_status{status=\"queued\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(airflow_task_status{status=\"queued\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "queued",
           "refId": "B"
@@ -2385,7 +2385,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(airflow_task_status{status=\"scheduled\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(airflow_task_status{status=\"scheduled\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "scheduled",
           "refId": "D"
@@ -2394,7 +2394,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(airflow_task_status{status=\"up_for_retry\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(airflow_task_status{status=\"up_for_retry\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "up for retry",
           "refId": "C"
@@ -2403,7 +2403,7 @@
           "datasource": {
             "uid": "$datasource"
           },
-          "expr": "((sum(airflow_task_status{status=\"none\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})/(count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or vector(1))) or on() vector(0))",
+          "expr": "((sum(airflow_task_status{status=\"none\", dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}) or on() vector(0)) / count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"}))",
           "interval": "",
           "legendFormat": "Tasks with none status",
           "refId": "E"
@@ -3433,7 +3433,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "max by (dag_id) (airflow_dagrun_schedule_delay{dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\", quantile=\"0.99\"}) or max by (dag_id) (0 * airflow_dag_status{dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})",
+          "expr": "max by (dag_id) (airflow_dagrun_schedule_delay{dag_id=~\"$dag_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\", quantile=\"0.99\"})",
           "interval": "",
           "legendFormat": "{{dag_id}}",
           "refId": "A"
@@ -3775,7 +3775,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "(sum(airflow_ti_finish{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\", state=\"upstream_failed\"}) or on() vector(0))",
+          "expr": "(sum(airflow_ti_finish{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\", state=\"upstream_failed\"}) or (0 * count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})))",
           "hide": false,
           "interval": "",
           "legendFormat": "upstream_failed",
@@ -3787,7 +3787,7 @@
             "uid": "$datasource"
           },
           "exemplar": true,
-          "expr": "(sum(airflow_ti_finish{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\", state=\"failed\"}) or on() vector(0))",
+          "expr": "(sum(airflow_ti_finish{dag_id=~\"$dag_id\", task_id=~\"$task_id\", namespace=\"$airflow_namespace\", cluster=~\"$cluster\", state=\"failed\"}) or (0 * count(python_info{namespace=\"$airflow_namespace\", cluster=~\"$cluster\"})))",
           "hide": false,
           "interval": "",
           "legendFormat": "failed",
