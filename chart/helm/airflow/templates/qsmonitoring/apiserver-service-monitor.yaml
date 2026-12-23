@@ -27,10 +27,14 @@ spec:
     {{- if .Values.serviceMonitor.scrapeTimeout }}
     scrapeTimeout: {{ .Values.serviceMonitor.scrapeTimeout }}
     {{- end }}
-    {{- if dig "api" "ssl_key" false .Values.config }}
+    {{- $apiServerTls := or (dig "api" "ssl_key" false .Values.config) (dig "webserver" "web_server_ssl_key" false .Values.config) }}
+    {{- if $apiServerTls }}
+    {{- if and (not .Values.serviceMonitor.tlsSecret) (not (and .Values.certManagerIntegration .Values.certManagerIntegration.enabled)) }}
+    {{- fail "serviceMonitor.tlsSecret must be configured when API server TLS is enabled and certManagerIntegration.enabled is false" }}
+    {{- end }}
     scheme: https
     tlsConfig:
-      serverName: {{ include "airflow.fullname" . }}-webserver
+      serverName: {{ include "airflow.fullname" . }}-api-server
       ca:
         secret:
           {{- if .Values.serviceMonitor.tlsSecret }}

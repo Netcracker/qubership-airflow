@@ -149,18 +149,6 @@ mappings:
 
 #---Qubership custom change: custom metrics for the dashboard---
 
-  - match: "airflow.task.cpu_usage.*.*"
-    name: "airflow_task_cpu_usage"
-    labels:
-      dag_id: "$1"
-      task_id: "$2"
-
-  - match: "airflow.task.mem_usage.*.*"
-    name: "airflow_task_mem_usage"
-    labels:
-      dag_id: "$1"
-      task_id: "$2"
-
   - match: airflow.ti.finish.*.*.*
     name: "airflow_ti_finish"
     labels:
@@ -173,6 +161,14 @@ mappings:
     labels:
       dag_id: "$1"
       task_id: "$2"
+
+  # Airflow 3 emits the legacy name as
+  # dag_processing.last_duration.{bundle_name}.{file_name}.
+  - match: airflow.dag_processing.last_duration.*.*
+    name: "airflow_dag_processing_last_duration"
+    labels:
+      bundle_name: "$1"
+      dag_file: "$2"
 
   - match: airflow.dag_processing.last_duration.*
     name: "airflow_dag_processing_last_duration"
