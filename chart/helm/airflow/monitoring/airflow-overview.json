@@ -25,7 +25,14 @@
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
   "id": 390,
-  "links": [],
+  "links": [
+    {
+      "title": "Airflow Monitoring Documentation",
+      "type": "link",
+      "url": "https://github.com/Netcracker/qubership-airflow/blob/main/docs/public/monitoring.md",
+      "targetBlank": true
+    }
+  ],
   "liveNow": false,
   "panels": [
     {
