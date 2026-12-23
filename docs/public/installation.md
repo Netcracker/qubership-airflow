@@ -429,7 +429,7 @@ The Helm chart works and uses the same parameters as defined in the community ve
 * Custom preinstall job and its parameters are added. This job can be used to create a database for Airflow and Redis (with or without DBaaS).
 * By default, DBaaS integration is enabled. This means that the parameters for DBaaS integration are passed to Airflow and the custom preinstall job.
 * `data.metadataSecretName` and `data.brokerUrlSecretName` are set to `metadata-secret` and `broker-url-secret`.
-* Airflow configuration environment variables with sensitive information or related to broker/database connections are disabled using the `enableBuiltInSecretEnvVars.*` parameter. The variables include: `AIRFLOW__CORE__FERNET_KEY`, `AIRFLOW__CORE__SQL_ALCHEMY_CONN`, `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN`, `AIRFLOW_CONN_AIRFLOW_DB`, `AIRFLOW__API__SECRET_KEY`, `AIRFLOW__API_AUTH__JWT_SECRET`.
+* Airflow configuration environment variables with sensitive information or related to broker/database connections are disabled using the `enableBuiltInSecretEnvVars.*` parameter. The variables include: `AIRFLOW__CORE__FERNET_KEY`, `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN`, `AIRFLOW_CONN_AIRFLOW_DB`, `AIRFLOW__API__SECRET_KEY`, `AIRFLOW__API_AUTH__JWT_SECRET`.
 * `volumes/volumeMounts` parameters are configured to mount emptyVolume to `/tmp` by default in order to support readOnlyRootFilesystem. Additionaly, secrets that in community version are used as environment variables from above in qubership version are mounted as files through volumes/volumeMounts(and at runtime they are used by Qubership DBaaS integration secrets backend).
 * `extraSecrets.*/volumes/volumeMounts`  parameters are used to pass data related to the DBaaS integration.
 * The `config.secrets.backend` parameter is set to custom secrets' backend with DBaaS integration (`qsdbaasintegration.dbaas_secrets_backend.DBAASSecretsBackend`).
@@ -450,7 +450,7 @@ The Helm chart works and uses the same parameters as defined in the community ve
 * For scheduler, webserver and api-server deployments support of custom Qubership rolling update deployment strategies were added. The `useQubershipDeployerUpdateStrategies` parameter is added that can be used to disable Qubership update strategies (must be set to `false`).
 * Automatic HTTPRoute/ingress switch logic is added based on the `GATEWAY_SYSTEM_TYPE`, `GATEWAY_SYSTEM_NAME`, and `GATEWAY_SYSTEM_NAMESPACE` parameters. When `ingress.apiServer.enabled` and `apiServer.httpRoute.enabled` are `null` (the default), the API server Ingress is created if `GATEWAY_SYSTEM_TYPE` contains `legacy-ingress`, and the HTTPRoute is created if it contains `gateway-api-default`. If it contains both values, both resources are created. Set either parameter to `true` or `false` to override this logic. Setting both to `true` fails the deployment. By default, `parentRefs` of the HTTPRoute and the redirect HTTPRoute point to the Gateway defined by `GATEWAY_SYSTEM_NAME` and `GATEWAY_SYSTEM_NAMESPACE`. For more information, refer to [HTTPRoute for K8S Gateway API Support](#httproute-for-k8s-gateway-api-support).
 * Since HTTP Route for api server is present, `gateway-api-converter.netcracker.com/ignore: "true"` annotation is added by default to airflow API server ingress to indicate that it does not need to be converted to HTTPRoute.
-* `values.schema.json` is changed. `values.schema.json` is not stored in this repository, but during the transfer-image build airflow schema is downloaded from airflow repository and modified in a way so only parameters that are used in Qubership platform are left in the schema. The default values for these parameters are changed to default values from Qubership platform. Also new Quberhip platform related parameters are added.
+* `values.schema.json` is changed. `values.schema.json` is not stored in this repository, but during the transfer-image build airflow schema is downloaded from airflow repository and modified. All upstream parameters are kept. The default values of the parameters that are set in the Qubership `values.yaml` are changed to the Qubership values, and Qubership-specific parameters are added. Most upstream sections do not allow unknown parameters, so a misspelled, moved, or removed parameter in these sections fails the installation or upgrade with a schema validation error.
 * `airflowPodSecurityContext` template logic is modified in order to remove `runAsUser` and `fsGroup` from default security if .Values.PAAS_PLATFORM parameter is set to "OPENSHIFT".
 
 **Note**: `volumes` parameter by default assumes that Airflow service name is set to `airflow`. If the service name is changed using, for example, `fullnameOverride` parameter, `secretName` fields of secrets in `volumes` parameter must be adjusted accordingly. 
@@ -460,7 +460,7 @@ The Helm chart works and uses the same parameters as defined in the community ve
 By default with Qubership changes, Airflow deployment uses DBaaS integration. To install without DBaaS, some changes must be made in the installation parameters:
 
 * Since `data.metadataSecretName` and `data.brokerUrlSecretName` are not set to `~` by default, if you want to use other data parameters, you must manually set `data.metadataSecretName` and `data.brokerUrlSecretName` to `~`.
-* `enableBuiltInSecretEnvVars.AIRFLOW__CORE__SQL_ALCHEMY_CONN`, `enableBuiltInSecretEnvVars.AIRFLOW__DATABASE__SQL_ALCHEMY_CONN`, `enableBuiltInSecretEnvVars.AIRFLOW_CONN_AIRFLOW_DB`, and `enableBuiltInSecretEnvVars.AIRFLOW__CELERY__BROKER_URL`, `enableBuiltInSecretEnvVars.AIRFLOW__CORE__FERNET_KEY`, `enableBuiltInSecretEnvVars.AIRFLOW__API__SECRET_KEY`, `enableBuiltInSecretEnvVars.AIRFLOW__API_AUTH__JWT_SECRET` parameters must be set to `true`.
+* `enableBuiltInSecretEnvVars.AIRFLOW__DATABASE__SQL_ALCHEMY_CONN`, `enableBuiltInSecretEnvVars.AIRFLOW_CONN_AIRFLOW_DB`, and `enableBuiltInSecretEnvVars.AIRFLOW__CELERY__BROKER_URL`, `enableBuiltInSecretEnvVars.AIRFLOW__CORE__FERNET_KEY`, `enableBuiltInSecretEnvVars.AIRFLOW__API__SECRET_KEY`, `enableBuiltInSecretEnvVars.AIRFLOW__API_AUTH__JWT_SECRET` parameters must be set to `true`.
 * `volumes`/`volumeMounts` parameters must be set to `[]` or to the empty volume mountet to `/tmp` (if read only filesystem support is required).
 * The `env` parameter must be set to `[]` or to the required value in the installation environments.
 * `extraSecrets` must contain `{'dbaas-connection-params-main': ~}` to avoid unnecessary DBaaS secret creation.
@@ -481,7 +481,7 @@ Airflow supports deployment in the active-standby DR scheme. [Airflow Site Manag
   * The PostgreSQL database creation job should be switched off:
 
 ```yaml
-    customPreinstallJob:
+customPreinstallJob:
     enabled: false # <----- switching off DB creation
     ...
     command: ~
@@ -811,7 +811,6 @@ env:
     value: airfow_celery_redis_main_conn
 ...
 enableBuiltInSecretEnvVars:
-  AIRFLOW__CORE__SQL_ALCHEMY_CONN: false
   AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: false
   AIRFLOW_CONN_AIRFLOW_DB: false
   AIRFLOW__CELERY__BROKER_URL: false
@@ -1180,7 +1179,6 @@ volumeMounts: # Mount the volumes to all airflow containers
 enableBuiltInSecretEnvVars: # Disable passing sensitive information as envs since they are loaded from files
 ...
   AIRFLOW__CORE__FERNET_KEY: false
-  AIRFLOW__CORE__SQL_ALCHEMY_CONN: false
   AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: false
   AIRFLOW_CONN_AIRFLOW_DB: false
   AIRFLOW__API__SECRET_KEY: false
@@ -1196,6 +1194,16 @@ Additionally, by default, secrets backend will fall back to [Airflow Local Files
 qs_secrets_backend_params:
   connections_file_path: /airflowdata/connections.json
   postgres_test_conn_1_dbaas:
+    namePrefix: conn_test_1
+    backupDisabled: "true"
+    type: postgresql
+    dbOwner: conn_test1
+    originService: conn_test1
+    classifier:
+      namespace: airflow-test
+      scope: service
+      microserviceName: conn_test1
+      isServiceDb: "true"
 ...
 config:
   secrets:
@@ -1276,22 +1284,23 @@ extraSecrets:
       certcontent
 ...
 workers:
-  extraVolumeMounts:
-    - name: sslkey
-      mountPath: /home/airflow/certs/root.crt
-      subPath: root.crt
-      readOnly: true
-    - name: rediskey
-      mountPath: /home/airflow/certs/cacert.crt
-      subPath: cacert.crt
-      readOnly: true      
-  extraVolumes:
-    - name: sslkey
-      secret:
-        secretName: sslkey
-    - name: rediskey
-      secret:
-        secretName: rediskey  
+  celery:
+    extraVolumeMounts:
+      - name: sslkey
+        mountPath: /home/airflow/certs/root.crt
+        subPath: root.crt
+        readOnly: true
+      - name: rediskey
+        mountPath: /home/airflow/certs/cacert.crt
+        subPath: cacert.crt
+        readOnly: true      
+    extraVolumes:
+      - name: sslkey
+        secret:
+          secretName: sslkey
+      - name: rediskey
+        secret:
+          secretName: rediskey  
 ```
 
 **Note**: It is possible to use `volumes` and `volumeMounts` parameters instead. They add volumes/volumemounts for all Airflow containers.
@@ -1368,15 +1377,16 @@ data:
   brokerUrl: rediss://default:redispwd@dbaas-airflow2.redis:6379?ssl_cert_reqs=CERT_REQUIRED&ssl_ca_certs=/home/airflow/certs/ca.crt
 ...
 workers:
-  extraVolumeMounts:
-    - name: rediskey
-      mountPath: /home/airflow/certs/ca.crt
-      subPath: ca.crt
-      readOnly: true      
-  extraVolumes:
-    - name: rediskey
-      secret:
-        secretName: airflow-services-tls-certificate
+  celery:
+    extraVolumeMounts:
+      - name: rediskey
+        mountPath: /home/airflow/certs/ca.crt
+        subPath: ca.crt
+        readOnly: true      
+    extraVolumes:
+      - name: rediskey
+        secret:
+          secretName: airflow-services-tls-certificate
 ...
 certManagerIntegration:
   enabled: true
@@ -1453,21 +1463,22 @@ ingress:
       nginx.ingress.kubernetes.io/proxy-ssl-name: airflow-webserver.airflow-install-namespace # airflow-webserver must be replaced with ${{airflowname}}-webserver.
       nginx.ingress.kubernetes.io/proxy-ssl-secret: airflow-install-namespace/airflow-services-tls-certificate
 workers:
-  extraVolumeMounts:
-    - name: certs
-      mountPath: /home/airflow/certs/
-      readOnly: true
-  extraVolumes:
-    - name: certs
-      projected:
-        sources:
-          - secret:
-              name: airflow-services-tls-certificate
-  env:
-   - name: REQUESTS_CA_BUNDLE
-     value: /home/airflow/certs/ca.crt
-   - name: SSL_CERT_FILE
-     value: /home/airflow/certs/ca.crt
+  celery:
+    extraVolumeMounts:
+      - name: certs
+        mountPath: /home/airflow/certs/
+        readOnly: true
+    extraVolumes:
+      - name: certs
+        projected:
+          sources:
+            - secret:
+                name: airflow-services-tls-certificate
+    env:
+     - name: REQUESTS_CA_BUNDLE
+       value: /home/airflow/certs/ca.crt
+     - name: SSL_CERT_FILE
+       value: /home/airflow/certs/ca.crt
 apiServer:
   extraVolumeMounts:
     - name: certs
@@ -1727,8 +1738,9 @@ config:
 ```yaml
 ...
 workers:
-  persistence:
-    enabled: false
+  celery:
+    persistence:
+      enabled: false
 airflowLocalSettings:  |-
     {{ .Files.Get "qs_files/qs_platform_logging_config.py" }}
 ...
@@ -1867,15 +1879,16 @@ You can use the custom pre-start command for Airflow pods, however this command 
 ```yaml
 ...
 workers:
+  celery:
 ...
-  args:
-    - "bash"
-    - "-c"
-    # The format below is necessary to get `helm lint` happy
-    - |-
-      ls -al > teststart.log; \
-      exec \
-      airflow celery worker
+    args:
+      - "bash"
+      - "-c"
+      # The format below is necessary to get `helm lint` happy
+      - |-
+        ls -al > teststart.log; \
+        exec \
+        airflow celery worker
 ...
 ```
 
@@ -2129,6 +2142,7 @@ Due to similarity, the Rclone synchronization approach uses the same configurati
 |---|---|
 |dags.gitSync.enabled|Specifies if gitSync/Rclone is enabled.|
 |dags.gitSync.rcloneImage|Specifies if rclone image should be used instead of gitSync(`false` by default).|
+|images.rclone.image|Specifies the Rclone image. The default is the Rclone image of the chart release.|
 |dags.gitSync.maxFailures|If set to `"FAIL_ON_ERROR"`, the Rclone container will fail if there is an error downloading the DAGs from a remote source. Otherwise, it will not fail and just log an error.|
 |dags.gitSync.repo|Specifies if the DAGs should be copied from the cloud storage or from a remote zip file (must be set to `urlzip` in this case). |
 |dags.gitSync.rev|Specifies the URL to download the zip archive with DAGs from the cloud storage or a folder within the cloud storage.|
@@ -2167,12 +2181,13 @@ dagProcessor:
         secretName: defaultsslcertificate
 ...
 workers:
+  celery:
 ...
-  extraVolumes:
+    extraVolumes:
 ...
-    - name: defaultsslcertificate
-      secret:
-        secretName: defaultsslcertificate
+      - name: defaultsslcertificate
+        secret:
+          secretName: defaultsslcertificate
 ...
 dags:
   gitSync:
@@ -2219,12 +2234,13 @@ dagProcessor:
         secretName: rclone-config
 ...
 workers:
+  celery:
 ...
-  extraVolumes:
+    extraVolumes:
 ...
-    - name: rclone-config
-      secret:
-        secretName: rclone-config
+      - name: rclone-config
+        secret:
+          secretName: rclone-config
 ...
 rcloneConfig: |-
   [remotesrc]
@@ -2281,7 +2297,7 @@ config:
 
 ### Using Downloadable ZIP Archive with DAGs
 
-To download DAGs' ZIP archive from URL, it is necessary to set `dags.gitSync.repo` to `urlzip` and `dags.gitsync.rev` to the required URL. It is also necessary to set dags_folder to `/opt/airflow/dags`. 
+To download DAGs' ZIP archive from URL, it is necessary to set `dags.gitSync.repo` to `urlzip` and `dags.gitSync.rev` to the required URL. It is also necessary to set dags_folder to `/opt/airflow/dags`. 
 
 For example:
 
@@ -2372,18 +2388,19 @@ kerberos:
     .ldap.realm = LDAP.REALM
 ...
 workers:
+  celery:
 ...
-  kerberosSidecar:
-    enabled: true
+    kerberosSidecar:
+      enabled: true
 ...
 # if needed, add hostAliases:
-  hostAliases:
-    - ip: "10.118.32.211"
-      hostnames:
-      - "hadoop1.node.com"
-    - ip: "10.118.32.212"
-      hostnames:
-      - "hadoop2.node.com"
+    hostAliases:
+      - ip: "10.118.32.211"
+        hostnames:
+        - "hadoop1.node.com"
+      - ip: "10.118.32.212"
+        hostnames:
+        - "hadoop2.node.com"
 ...
 config:
   core:
@@ -2580,7 +2597,7 @@ Also, it is necessary to specify the following environment variables for Airflow
 * `PRIVATE_GATEWAY_EXTERNAL_URL`- External URL for keycloak(ingress). For example, `https://ingress.keycloak.qubership.com`.
 * `PRIVATE_GATEWAY_INTERNAL_URL`- Internal URL for keycloak(service). For example, `http://keycloak.keycloak-namespace.svc:8080`.
 * `AIRFLOW_KEYCLOAK_ADMIN_ROLES`- A comma separated list of roles in Keycloak that is mapped to the Airflow admin role. If the user in Keycloak does not have this role, the users in Airflow will have a `viewer` role.
-* `APP_URL_LOGOUT`- Optional variable. Can be used to specify where the user will be redirected after logout from airflow. By default, the user will be redirected to airflow login page.
+* `APP_URL_LOGOUT`- Optional variable. Can be used to specify where the user will be redirected after logout from airflow. By default, the user is redirected to the Airflow login page: the chart sets this variable to `https://<host>`, where `<host>` is the first host in `ingress.apiServer.hosts` or, if no ingress host is set, the first one in `apiServer.httpRoute.hostnames`.
 
 ### Airflow Keycloak Provider Integration
 
@@ -2688,11 +2705,11 @@ However, it is possible to use TLS for Airflow ingresses (API/flower) separately
 ingress:
   enabled: true
   apiServer:
-    tls:
-      enabled: true
-      secretName: ingresscerts
     hosts:
-      - web-airflow.kubernetes.qubership.com
+      - name: web-airflow.kubernetes.qubership.com
+        tls:
+          enabled: true
+          secretName: ingresscerts
 ```
 
 In this example, `ingresscerts` is a name of the secret with certificates. It can be created manually before the installation. It also can be created during the installation using the `extraSecrets` parameter, for example:
@@ -2725,7 +2742,7 @@ extraSecrets:
                  -----END RSA PRIVATE KEY-----
 ```
 
-To use the default Kubernetes secret, do not specify `ingress.apiServer.secretName`.
+To use the default certificate of the ingress controller, leave `secretName` in `ingress.apiServer.hosts[].tls` empty.
 
 ### Using Cert-manager to Get Certificate for Ingress
 
@@ -2739,11 +2756,11 @@ ingress:
   apiServer:
     annotations:
       cert-manager.io/cluster-issuer: qa-issuer-self
-    tls:
-      enabled: true
-      secretName: myingress-cert
     hosts:
-      - web-airflow.kubernetes.qubership.com
+      - name: web-airflow.kubernetes.qubership.com
+        tls:
+          enabled: true
+          secretName: myingress-cert
 ```
 
 ## HTTPRoute for K8S Gateway API Support

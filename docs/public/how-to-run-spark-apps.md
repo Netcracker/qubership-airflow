@@ -108,9 +108,11 @@ You can add the connection using any one of the following ways:
 * Add the connection during the Airflow deployment or upgrade by specifying the connection in the Airflow deployment parameters:
   
   ```yaml
-   scheduler:
-     connections:
-       - id: kubernetes_default
-         type: kubernetes
-         extra: '{"extra__kubernetes__namespace": "default", "extra__kubernetes__in_cluster": "true"}'
+  extraSecrets:
+    '{{ .Release.Name }}-airflow-connections':
+      stringData: |
+        AIRFLOW_CONN_KUBERNETES_DEFAULT: 'kubernetes://?extra__kubernetes__namespace=default&extra__kubernetes__in_cluster=true'
+  extraEnvFrom: |
+    - secretRef:
+        name: '{{ .Release.Name }}-airflow-connections'
   ```

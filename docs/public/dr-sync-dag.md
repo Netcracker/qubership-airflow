@@ -147,7 +147,7 @@ env:
   - name: DRHIVEPGHOSTTOBACKUPDB
     value: maindatabase
   - name: DRHIVEPGHOSTTOBACKUPPORT
-    value: 5432
+    value: "5432"
   - name: DRHIVEPGHOSTTOBACKUP
     value: pg-patroni-ro.postgres.svc
   - name: DRHIVEPGHOSTRESTOREUSER
@@ -155,7 +155,7 @@ env:
   - name: DRHIVEPGHOSTRESTOREDB
     value: drsitedatabase
   - name: DRHIVEPGHOSTRESTOREPORT
-    value: 5432
+    value: "5432"
   - name: DRHIVEPGHOSTRESTORE
     value: pg-patroni-direct.postgres.svc
   - name: AMBARI_DR_URL
@@ -166,15 +166,16 @@ env:
     value: drcluster
 ...
 workers:
+  celery:
 ...
-  extraVolumeMounts:
-    - name: sshkey
-      mountPath: /opt/airflow/ssh/
-      readOnly: true
-  extraVolumes:
-    - name: sshkey
-      secret:
-        secretName: sshkey
+    extraVolumeMounts:
+      - name: sshkey
+        mountPath: /opt/airflow/ssh/
+        readOnly: true
+    extraVolumes:
+      - name: sshkey
+        secret:
+          secretName: sshkey
 ...
 ```
 

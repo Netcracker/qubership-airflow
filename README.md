@@ -35,7 +35,7 @@ The file modification include the following:
 * Adding custom configurable update strategies. These changes are present in the following files: `scheduler-deployment.yaml`, `triggerer-deployment.yaml`, `worker-deployment.yaml`.
 * Adding custom metrics to StatD exporter. This change is present in `statsd-mappings.yml` file.
 * Adding possibility to use rclone image instead of gitsync image. This change is present in `_helpers.tpl` file.
-* Adding APP_URL_LOGOUT environment variable to airflow pods containing airflow ingress host from parameters. This change is present in `_helpers.tpl` file.
+* Adding APP_URL_LOGOUT environment variable to airflow pods containing the API server host from the ingress or HTTPRoute parameters. This change is present in `_helpers.tpl` file.
 * New local subchart dependencies were added to `Chart.yaml` file. Old dependency to Postgres chart was removed.
 * `values.yaml` parameters changed to different default values for some parameters.
 
