@@ -1,0 +1,21 @@
+# Minimal deployment: required parameters only, no resources.
+fernetKey: "Z2FsYXh5ZmVybmV0a2V5MTIzNDU2Nzg5MDEyMzQ1Njc="
+apiSecretKey: "minimal-api-secret-key"
+jwtSecret: "minimal-jwt-secret"
+
+extraSecrets:
+  'dbaas-connection-params-main':
+    stringData: |
+      DBAAS_HOST: 'dbaas-api.dbaas-operator.svc'
+      DBAAS_USER: 'dbaas-user'
+      DBAAS_PASSWORD: 'dbaas-password'
+      DBAAS_PG_BACKUP_DISABLED: 'true'
+      DBAAS_PG_MICROSERVICE_NAME: 'airflow'
+      DBAAS_REDIS_DB_OWNER: 'airflow'
+      DBAAS_REDIS_BACKUP_DISABLED: 'true'
+      DBAAS_REDIS_MICROSERVICE_NAME: 'airflow'
+      AIRFLOW_EXECUTOR: '{{ .Values.executor }}'
+      MAAS_HOST: 'maas-api.maas-operator.svc'
+      DBAAS_PG_DB_OWNER: 'airflow'
+      DBAAS_M2M_ENABLED: 'false'
+      MAAS_M2M_ENABLED: 'true'

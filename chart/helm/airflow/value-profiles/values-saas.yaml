@@ -1,0 +1,121 @@
+# SaaS deployment: Qubership platform integration parameters.
+fernetKey: "Z2FsYXh5ZmVybmV0a2V5MTIzNDU2Nzg5MDEyMzQ1Njc="
+apiSecretKey: "saas-api-secret-key"
+jwtSecret: "saas-jwt-secret"
+
+executor: CeleryExecutor
+defaultAirflowTag: "3.4.1"
+
+GATEWAY_SYSTEM_TYPE: "gateway-api-default"
+GATEWAY_SYSTEM_NAME: "default-external-gateway"
+GATEWAY_SYSTEM_NAMESPACE: "gateway-system"
+
+apiServer:
+  replicas: 1
+  httpRoute:
+    enabled: true
+    hostnames:
+      - airflow.example.com
+    redirectRoute:
+      enabled: true
+  resources:
+    limits:
+      cpu: "1"
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+workers:
+  celery:
+    replicas: 1
+    resources:
+      limits:
+        cpu: "2"
+        memory: 4Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+scheduler:
+  replicas: 1
+  resources:
+    limits:
+      cpu: "1"
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+triggerer:
+  enabled: true
+  replicas: 1
+  resources:
+    limits:
+      cpu: "500m"
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+
+dagProcessor:
+  enabled: true
+  replicas: 1
+  resources:
+    limits:
+      cpu: "500m"
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+
+statsd:
+  enabled: true
+
+platformAirflowMonitoring: true
+serviceMonitor:
+  enabled: true
+prometheusRule:
+  enabled: true
+serviceMonitorStatsd:
+  enabled: true
+
+certManagerIntegration:
+  enabled: true
+  clusterIssuerName: platform-ca
+  subjectAlternativeName:
+    additionalDnsNames:
+      - airflow.example.com
+
+dbaasDeclarative:
+  enabled: true
+  operatorNamespace: dbaas-operator
+  postgresql:
+    microserviceName: airflow
+  redis:
+    microserviceName: airflow
+
+statusProvisioner:
+  enabled: true
+
+useQubershipDeployerUpdateStrategies: true
+
+networkPolicies:
+  enabled: true
+
+extraSecrets:
+  'dbaas-connection-params-main':
+    stringData: |
+      DBAAS_HOST: 'dbaas-api.dbaas-operator.svc'
+      DBAAS_USER: 'dbaas-user'
+      DBAAS_PASSWORD: 'dbaas-password'
+      DBAAS_PG_BACKUP_DISABLED: 'true'
+      DBAAS_PG_MICROSERVICE_NAME: 'airflow'
+      DBAAS_REDIS_DB_OWNER: 'airflow'
+      DBAAS_REDIS_BACKUP_DISABLED: 'true'
+      DBAAS_REDIS_MICROSERVICE_NAME: 'airflow'
+      AIRFLOW_EXECUTOR: '{{ .Values.executor }}'
+      MAAS_HOST: 'maas-api.maas-operator.svc'
+      DBAAS_PG_DB_OWNER: 'airflow'
+      DBAAS_M2M_ENABLED: 'false'
+      MAAS_M2M_ENABLED: 'true'

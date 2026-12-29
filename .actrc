@@ -1,0 +1,4 @@
+-W .github/workflows/precheck.yml
+-j precheck
+--container-architecture=linux/amd64
+-P ubuntu-latest=catthehacker/ubuntu:act-latest
