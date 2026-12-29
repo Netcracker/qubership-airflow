@@ -1,0 +1,24 @@
+name: Helm Precheck
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  precheck:
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/prechecks.yml@f7449df0d31bb1c98e3e54784be7473c5a9587f1
+    permissions:
+      contents: read
+    with:
+      helm-template-extra-args: "--api-versions gateway.networking.k8s.io/v1"

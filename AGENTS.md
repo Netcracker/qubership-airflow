@@ -94,6 +94,35 @@ Every change to the Helm chart must be verified locally with:
 helm template qubership-airflow chart/helm/airflow
 ```
 
+## Local CI (Helm precheck)
+
+Run the local CI before reporting any change as done. From the repository root:
+
+```sh
+act
+```
+
+`act` executes the Helm Precheck workflow (`.github/workflows/precheck.yml`), which calls the
+`platform-ci-toolkit` Helm precheck: `helm lint`, `helm template` for every profile under
+`chart/helm/airflow/value-profiles/`, `kubeconform -strict` and the RBAC wildcard check.
+
+- The command must exit with code `0`.
+- If it fails because of your change, fix the cause and run it again.
+- If it fails for an unrelated reason, or `act` or Docker is unavailable, tell the user what
+  failed or was not run. Do not skip it silently.
+
+To run only the precheck without `act`:
+
+```sh
+docker run --rm -e HELM_TEMPLATE_EXTRA_ARGS="--api-versions gateway.networking.k8s.io/v1" \
+  -v "$(pwd):/workspace" -w /workspace ghcr.io/netcracker/helm-precheck:main
+```
+
+Value profiles live in `chart/helm/airflow/value-profiles/`:
+- `values-minimal.yaml` - required parameters only, no resources
+- `values-max.yaml` - maximum set of options that covers most cases
+- `values-saas.yaml` - SaaS-related parameters
+
 ### Site Manager (`site-manager/`)
 
 A Go daemon that implements the `qubership-disaster-recovery-daemon` interface to manage Airflow in DR (active/standby) mode. It uses `k8s.io/client-go` to manipulate deployments and watch cluster state.

@@ -1,0 +1,122 @@
+# Maximum set of options that covers most deployment cases.
+fernetKey: "Z2FsYXh5ZmVybmV0a2V5MTIzNDU2Nzg5MDEyMzQ1Njc="
+apiSecretKey: "max-api-secret-key"
+jwtSecret: "max-jwt-secret"
+
+executor: CeleryExecutor
+defaultAirflowTag: "3.4.1"
+
+GATEWAY_SYSTEM_TYPE: "legacy-ingress"
+ingress:
+  apiServer:
+    enabled: true
+    hosts:
+      - name: airflow.example.com
+        tls:
+          enabled: true
+          secretName: airflow-tls
+
+workers:
+  celery:
+    replicas: 5
+    resources:
+      limits:
+        cpu: "2"
+        memory: 4Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+scheduler:
+  replicas: 2
+  resources:
+    limits:
+      cpu: "1"
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+apiServer:
+  replicas: 2
+  resources:
+    limits:
+      cpu: "1"
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+triggerer:
+  enabled: true
+  replicas: 1
+  resources:
+    limits:
+      cpu: "500m"
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+
+dagProcessor:
+  enabled: true
+  replicas: 2
+  resources:
+    limits:
+      cpu: "500m"
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+
+flower:
+  enabled: true
+  resources:
+    limits:
+      cpu: "500m"
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+
+statsd:
+  enabled: true
+  resources:
+    limits:
+      cpu: "200m"
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+platformAirflowMonitoring: true
+serviceMonitor:
+  enabled: true
+prometheusRule:
+  enabled: true
+serviceMonitorStatsd:
+  enabled: true
+
+certManagerIntegration:
+  enabled: true
+  clusterIssuerName: platform-ca
+  subjectAlternativeName:
+    additionalDnsNames:
+      - airflow.example.com
+
+extraSecrets:
+  'dbaas-connection-params-main':
+    stringData: |
+      DBAAS_HOST: 'dbaas-api.dbaas-operator.svc'
+      DBAAS_USER: 'dbaas-user'
+      DBAAS_PASSWORD: 'dbaas-password'
+      DBAAS_PG_BACKUP_DISABLED: 'true'
+      DBAAS_PG_MICROSERVICE_NAME: 'airflow'
+      DBAAS_REDIS_DB_OWNER: 'airflow'
+      DBAAS_REDIS_BACKUP_DISABLED: 'true'
+      DBAAS_REDIS_MICROSERVICE_NAME: 'airflow'
+      AIRFLOW_EXECUTOR: '{{ .Values.executor }}'
+      MAAS_HOST: 'maas-api.maas-operator.svc'
+      DBAAS_PG_DB_OWNER: 'airflow'
+      DBAAS_M2M_ENABLED: 'false'
+      MAAS_M2M_ENABLED: 'true'
